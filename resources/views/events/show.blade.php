@@ -21,21 +21,31 @@
 
           <h3 class="text-xl font-bold mb-2">About this event</h3>
           <p class="text-gray-700 whitespace-pre-line">{{ $event->description }}</p>
+          <p class="text-sm text-gray-600">
+            {{ $event->registrations()->count() }}
+            / {{ $event->max_attendees }} attendees
+          </p>
         </div>
 
-        @if (Auth::id() === $event->user_id)
-          <div class="flex gap-4 pt-4 border-t">
-            <a href="{{ route('events.edit', $event) }}"
-              class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded">Edit</a>
-            <form action="{{ route('events.destroy', $event) }}" method="POST"
-              onsubmit="return confirm('Are you sure?');">
+        @auth
+          @if ($event->isFull())
+            <button disabled class="bg-gray-400 text-white px-4 py-2 rounded">
+              Event Full
+            </button>
+          @elseif ($event->registrations->contains(auth()->user()))
+            <button disabled class="bg-green-600 text-white px-4 py-2 rounded">
+              Registered
+            </button>
+          @else
+            <form method="POST" action="{{ route('events.register', $event) }}">
               @csrf
-              @method('DELETE')
-              <button type="submit"
-                class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">Delete</button>
+              <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                Register
+              </button>
             </form>
-          </div>
-        @endif
+          @endif
+        @endauth
+
 
       </div>
     </div>

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Event extends Model
 {
@@ -28,4 +29,25 @@ class Event extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function categories(): BelongsToMany{
+        return $this->belongsToMany(Category::class);
+    }
+
+    public function registrations()
+    {
+        return $this->belongsToMany(User::class)
+            ->withTimestamps();
+    }
+
+    public function registrationsCount(): int
+    {
+        return $this->registrations()->count();
+    }
+
+    public function isFull(): bool
+    {
+        return $this->registrationsCount() >= $this->max_attendees;
+    }
+
 }
