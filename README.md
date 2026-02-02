@@ -1,59 +1,134 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# EventHub – Laravel Event Management Platform
 
-## About Laravel
+EventHub is a Laravel 12–based event management system that allows users to create, browse, register for, and manage events.  
+The platform supports user roles (admins and regular users), event categorization, event registration with capacity limits, and a clean dashboard-driven UI built with Tailwind CSS.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 👥 Users & Roles
+- Authentication via Laravel Breeze
+- Two user roles:
+  - **Admin**
+    - Full access to event categories (create, edit, delete)
+  - **Regular user**
+    - Can create events
+    - Can register for events
+    - Cannot manage categories
 
-## Learning Laravel
+### 📅 Events
+- Create, edit, delete events (only events created by the user)
+- Assign multiple categories to events
+- Set maximum attendee limits
+- Prevent overbooking
+- View upcoming events on the dashboard
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 🏷 Categories (Admin only)
+- Create, edit, delete categories
+- Assign categories to events
+- Category-based filtering and searching
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 📝 Event Registration
+- Users can register for events
+- Tracks registration count
+- Prevents registration once max capacity is reached
+- Users can view events they are registered for
 
-## Laravel Sponsors
+### 📊 Dashboards
+- **Main Dashboard**
+  - Paginated event cards
+  - Search by title and category
+- **My Events**
+  - Events created by the authenticated user
+- **My Registrations**
+  - Events the user has registered for
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🧱 Tech Stack
 
-## Contributing
+- **Backend:** Laravel 12
+- **Frontend:** Blade + Tailwind CSS
+- **Database:** PostgreSQL (via Docker)
+- **Authentication:** Laravel Breeze
+- **Containerization:** Docker & Docker Compose
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 🐳 Docker Setup
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+This project is fully Dockerized for local development.
 
-## Security Vulnerabilities
+### 📦 Requirements
+- Docker
+- Docker Compose
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+### ▶️ Start the project
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+docker compose up -d
+````
+
+This will start:
+
+* Laravel application container
+* PostgreSQL database container
+
+---
+
+### 📥 Install dependencies (first time only)
+
+```bash
+docker compose exec app composer install
+docker compose exec app npm run build
+```
+
+---
+
+### 🔑 Environment setup
+
+```bash
+cp .env.example .env
+docker compose exec app php artisan key:generate
+```
+
+---
+
+### 🗄 Run migrations & seeders
+
+```bash
+docker compose exec app php artisan migrate --seed
+```
+
+This will:
+
+* Create all database tables
+* Seed an initial **admin user**
+
+---
+
+### 👤 Default Admin User
+
+```text
+Email: admin@example.com
+Password: password
+Role: admin
+```
+
+(Change this in production.)
+
+---
+
+## 🔐 Authorization & Security
+
+* Policies are used to restrict category management to admins
+* Users can only edit/delete events they created
+* Event registration prevents:
+
+  * Duplicate registrations
+  * Overbooking beyond `max_attendees`
