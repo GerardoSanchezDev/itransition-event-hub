@@ -50,4 +50,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(Event::class);
     }
+
+    public function registeredEvents()
+    {
+        return $this->belongsToMany(Event::class)
+            ->withTimestamps();
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }

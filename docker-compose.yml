@@ -1,0 +1,37 @@
+services:
+  eventhub_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eventhub_app
+    volumes:
+      - .:/var/www
+    ports:
+      - "8000:8000"
+    depends_on:
+      - eventhub_db
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  eventhub_db:
+    image: postgres:16
+    container_name: eventhub_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eventhub
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Agare_shinzo_no_oto
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  eventhub_node:
+    container_name: eventhub_node
+    image: node:22
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    command: npm run dev
+    ports:
+      - "5173:5173"
+volumes:
+  pgdata:
